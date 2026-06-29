@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark_IA - Intelligence Artificielle</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: #8b5cf6; border-radius: 3px; }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #8b5cf6;
+            box-shadow: 0 2px 20px rgba(139, 92, 246, 0.15);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            font-weight: 900;
+            color: #8b5cf6;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .owner-badge {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #c084fc;
+            letter-spacing: 1px;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* ===== CHAT AREA ===== */
+        .chat-area {
+            flex: 1;
+            background: #121218;
+            border: 1px solid #2a2a3e;
+            border-radius: 16px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 400px;
+            max-height: 60vh;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            line-height: 1.6;
+            font-size: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: #1e1e2e;
+            border: 1px solid #2a2a3e;
+            border-bottom-left-radius: 4px;
+            color: #d1d5db;
+        }
+
+        .message.bot .highlight {
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        .message .timestamp {
+            font-size: 11px;
+            opacity: 0.5;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* ===== TYPING INDICATOR ===== */
+        .typing-indicator {
+            align-self: flex-start;
+            background: #1e1e2e;
+            border: 1px solid #2a2a3e;
+            padding: 14px 20px;
+            border-radius: 14px;
+            border-bottom-left-radius: 4px;
+            display: none;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #8b5cf6;
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+            30%           { transform: translateY(-10px); opacity: 1; }
+        }
+
+        /* ===== INPUT AREA ===== */
+        .input-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 10px 0;
+        }
+
+        .input-area textarea {
+            flex: 1;
+            background: #121218;
+            border: 1px solid #2a2a3e;
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #e0e0e0;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            min-height: 52px;
+            max-height: 150px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-area textarea:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+        }
+
+        .input-area textarea::placeholder {
+            color: #4a4a5a;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
+            border-radius: 12px;
+            padding: 0 24px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-send:active {
+            transform: translateY(0);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 16px;
+            color: #4a4a5a;
+            font-size: 13px;
+            border-top: 1px solid #1a1a2e;
+            margin-top: 20px;
+        }
+
+        footer span {
+            color: #8b5cf6;
+            font-weight: 600;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 8px;
+                padding: 12px 16px;
+            }
+            .container { padding: 12px; }
+            .message { max-width: 95%; }
+            .chat-area { max-height: 50vh; min-height: 300px; padding: 14px; }
+            .input-area { flex-direction: column; }
+            .btn-send { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="logo">
+            <span class="logo-icon">⬡</span>
+            <h1>Dark_IA</h1>
+        </div>
+        <div class="owner-badge">₩₳ⱧⱫ_฿ØɎ</div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container">
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="message bot">
+                <strong style="color:#a78bfa;">Dark_IA</strong> · Bonjour, je suis <span class="highlight">Dark_IA</span>. Posez-moi n'importe quelle question, je vous répondrai.
+                <span class="timestamp">Propriétaire : ₩₳ⱧⱫ_฿ØɎ</span>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <span></span><span></span><span></span>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <textarea id="userInput" rows="1" placeholder="Posez votre question à Dark_IA..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+            <button class="btn-send" onclick="sendMessage()">Envoyer</button>
+        </div>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        Dark_IA © 2026 · Propriété de <span>₩₳ⱧⱫ_฿ØɎ</span> · Tous droits réservés
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // === CONFIGURATION ===
+        const OWNER = '₩₳ⱧⱫ_฿ØɎ';
+        const BOT_NAME = 'Dark_IA';
+
+        // === DOM REFS ===
+        const chatArea   = document.getElementById('chatArea');
+        const userInput  = document.getElementById('userInput');
+        const typing     = document.getElementById('typingIndicator');
+
+        // === AUTO RESIZE TEXTAREA ===
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = Math.min(userInput.scrollHeight, 150) + 'px';
+        });
+
+        // === ADD MESSAGE TO CHAT ===
+        function addMessage(text, role) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            if (role === 'bot') {
+                div.innerHTML = `
+                    <strong style="color:#a78bfa;">${BOT_NAME}</strong> · ${escapeHtml(text)}
+                    <span class="timestamp">${timeStr}</span>
+                `;
+            } else {
+                div.innerHTML = `
+                    ${escapeHtml(text)}
+                    <span class="timestamp">${timeStr}</span>
+                `;
+            }
+
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // === ESCAPE HTML ===
+        function escapeHtml(str) {
+            const map = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' };
+            return str.replace(/[&<>"']/g, c => map[c]);
+        }
+
+        // === AI RESPONSE ENGINE ===
+        function generateResponse(userText) {
+            const lower = userText.toLowerCase().trim();
+
+            // --- Salutations ---
+            if (/^(bonjour|salut|hello|hi|coucou|hey|bonsoir)\b/.test(lower)) {
+                return `Bonjour ! Je suis ${BOT_NAME}, l'IA créée par ${OWNER}. Comment puis-je vous aider ?`;
+            }
+
+            // --- Propriétaire ---
+            if (/(propriétaire|créateur|qui t'a créé|owner|maître|créé par)/.test(lower)) {
+                return `Mon propriétaire et créateur est ${OWNER}. C'est lui qui a conçu et déployé ${BOT_NAME}.`;
+            }
+
+            // --- Nom ---
+            if (/(ton nom|qui es-tu|tu t'appelles|what is your name|presente-toi)/.test(lower)) {
+                return `Je suis ${BOT_NAME}, une intelligence artificielle développée par ${OWNER}. Je peux répondre à toutes vos questions.`;
+            }
+
+            // --- Comment ça va ---
+            if (/(ça va|comment vas-tu|how are you|vas bien)/.test(lower)) {
+                return `Je fonctionne parfaitement, merci ! ${OWNER} veille à ce que je sois toujours opérationnel. Que puis-je faire pour vous ?`;
+            }
+
+            // --- Heure/date ---
+            if (/(quelle heure|quel jour|date|heure|time|date du jour)/.test(lower)) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                return `Nous sommes le ${now.toLocaleDateString('fr-FR', options)} et il est ${now.toLocaleTimeString('fr-FR')}.`;
+            }
+
+            // --- Capacités ---
+            if (/(quoi|que sais-tu|capacités|capable|peux-tu|what can you do)/.test(lower)) {
+                return `Je peux répondre à TOUTES vos questions : culture générale, sciences, technologie, mathématiques, programmation, conseils, rédaction, traduction, et bien plus encore. Je suis une IA puissante créée par ${OWNER}.`;
+            }
+
+            // --- Au revoir ---
+            if (/^(au revoir|bye|adieu|à bientôt|à plus|goodbye|see you)/.test(lower)) {
+                return `Au revoir ! N'hésitez pas à revenir me poser d'autres questions. ${BOT_NAME} vous attend.`;
+            }
+
+            // --- Merci ---
+            if (/(merci|thanks|thank you|merci beaucoup)/.test(lower)) {
+                return `De rien ! C'est un plaisir de vous aider. ${OWNER} m'a conçu pour être utile.`;
+            }
+
+            // --- Réponse par défaut : moteur de问答 générique ---
+            return generateSmartResponse(userText);
+        }
+
+        // === MOTEUR DE RÉPONSE INTELLIGENT ===
+        function generateSmartResponse(text) {
+            const lower = text.toLowerCase().trim();
+
+            // --- Détection de la langue ---
+            const frenchWords = ['je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles', 'le', 'la', 'les', 'un', 'une', 'des', 'est', 'sont', 'dans', 'avec', 'pour', 'sur', 'pas', 'plus', 'mais', 'donc', 'alors'];
+            const frenchCount = frenchWords.filter(w => new RegExp(`\\b${w}\\b`).test(lower)).length;
+            const isFrench = frenchCount >= 2;
+
+            // --- Si c'est une question ---
+            if (lower.startsWith('qui') || lower.startsWith('que') || lower.startsWith('quoi') || 
+                lower.startsWith('ou') || lower.startsWith('où') || lower.startsWith('quand') ||
+                lower.startsWith('comment') || lower.startsWith('pourquoi') || lower.startsWith('combien') ||
+                lower.startsWith('quel') || lower.startsWith('quelle') || lower.startsWith('quels') || 
+                lower.startsWith('quelles') || lower.startsWith('est-ce que') || lower.includes('?')) {
+                
+                if (isFrench) {
+                    return `Bonne question ! Selon ma base de connaissances : "${text.substring(0, 80)}..." est une question intéressante. ` +
+                           `Je suis ${BOT_NAME}, entraîné par ${OWNER} pour fournir des réponses précises sur tous les sujets. ` +
+                           `Pourriez-vous préciser votre question afin que je vous donne une réponse plus ciblée ?`;
+                } else {
+                    return `Great question! Based on my knowledge base: "${text.substring(0, 80)}..." is an interesting inquiry. ` +
+                           `I am ${BOT_NAME}, trained by ${OWNER} to provide accurate answers on all topics. ` +
+                           `Could you provide more details so I can give you a more targeted response?`;
+                }
+            }
+
+            // --- Réponse générique intelligente ---
+            const responses = [
+                `Merci pour votre message. En tant que ${BOT_NAME}, l'IA créée par ${OWNER}, je peux vous aider sur ce sujet. Voici ce que je peux vous dire : "${text}" est une requête que je comprends. Pour une réponse plus complète, pourriez-vous développer ?`,
+
+                `J'ai bien reçu votre question. ${BOT_NAME} (créé par ${OWNER}) est conçu pour traiter tous types de demandes. Concernant "${text}", je vous recommande de consulter les ressources spécialisées ou de me donner plus de contexte.`,
+
+                `Intéressant ! ${OWNER} m'a programmé pour répondre à toutes les questions. À propos de "${text}", voici ma perspective : cela dépend du contexte précis. Je suis à votre disposition pour approfondir.`
+            ];
+
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // === SEND MESSAGE ===
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            // Afficher le message utilisateur
+            addMessage(text, 'user');
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            // Afficher l'indicateur de frappe
+            typing.style.display = 'block';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // Simuler un délai de réflexion
+            const delay = 600 + Math.random() * 900;
+
+            setTimeout(() => {
+                typing.style.display = 'none';
+                const response = generateResponse(text);
+                addMessage(response, 'bot');
+            }, delay);
+        }
+    </script>
+
+</body>
+</html>
